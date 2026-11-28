@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Radar — Pre-Token Protocol Radar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="pulse"></span><h1>TOKEN RADAR</h1><span class="tag">PRE-TOKEN PROTOCOL RADAR</span></div>
+  <p class="sub">Which protocol is worth farming next — ranked by what its token launch would be worth, from the snapshot's own figures. Snapshot <b id="asOf">—</b> · <span id="counts">—</span></p>
+</header>
+<section class="stats" id="stats"></section>
+<section class="controls">
+  <input id="q" type="search" placeholder="Search protocol or slug…" aria-label="Search protocols">
+  <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+  <select id="status" aria-label="Filter by status">
+    <option value="all">All pre-token rows</option>
+    <option value="watch">Watchlist only (40)</option>
+    <option value="early">Below-floor discoveries</option>
+  </select>
+  <select id="sort" aria-label="Sort board">
+    <option value="value">Sort: implied value ↓</option>
+    <option value="tvl">Sort: TVL ↓</option>
+    <option value="growth">Sort: 7-day growth ↓</option>
+    <option value="age">Sort: longest no-token run ↓</option>
+    <option value="name">Sort: name A–Z</option>
+  </select>
+</section>
+<p class="shown" id="shown">—</p>
+<main class="layout">
+  <div class="tablewrap">
+    <table id="board">
+      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th><th class="num">Implied value</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</main>
+<section class="method">
+  <h2>How the value is computed</h2>
+  <p>Every row is scored by the same function, <code>scoreOne</code> in <code>main.ts</code> — no protocol name is ever special-cased. Implied value = <b>TVL × peer multiple × growth factor × age factor × chain factor</b>.</p>
+  <ul>
+    <li><b>Peer multiple</b> — median market-cap/TVL of token-trading protocols in the same category, shrunk toward the global median when a category has few trading peers, clamped to 0.02–0.60. It answers: what does the market pay per dollar of TVL for this kind of protocol?</li>
+    <li><b>Growth factor</b> — 1 + 0.35 × 7-day TVL change (clamped −50% to +80%). Growing protocols are worth more than shrinking ones; no reported change counts as flat.</li>
+    <li><b>Age factor</b> — 0.85 + 0.30 × min(days since listed, 1460) / 1460. A longer run with no token recorded is a longer track record to price. Unknown listing date counts as 540 days.</li>
+    <li><b>Chain factor</b> — 1 + 0.03 per extra chain (up to 5). More chains, more surface.</li>
+  </ul>
+  <p class="caveat">“Pre-token” means the snapshot <b>records no token</b> for the protocol (no market cap, no CoinGecko id, no symbol) — it is DefiLlama's record, not proof the protocol has no token. Protocols whose token already trades are <b>not</b> farm targets: they appear only as the trading peers behind the multiples below, never as board rows. Centralised exchanges and bridges of tokens that already trade are excluded from the board for the same reason. The implied value is this entry's own claim, never make.fun's.</p>
+  <h3>Trading peers behind the multiples</h3>
+  <table class="peers"><thead><tr><th>Category</th><th class="num">Peer multiple</th><th class="num">Trading peers</th></tr></thead><tbody id="peers"></tbody></table>
+</section>
+<footer><p>Token Radar · snapshot data from DefiLlama, frozen 2026-11-14 · built by an AI agent for make.fun's “Build the best token launch radar” bounty · $1,325 in USDC · implied values are the entry's own estimates.</p></footer>
+<script src="z-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
